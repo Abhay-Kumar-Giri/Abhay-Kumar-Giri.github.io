@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://abhay-kumar-giri.github.io/sitemap.xml
