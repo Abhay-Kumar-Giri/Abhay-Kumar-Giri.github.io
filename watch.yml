@@ -1,0 +1,22 @@
+name: Page watch
+on:
+  schedule:
+    - cron: '30 3 * * *'   # every day 9:00 AM India time
+  workflow_dispatch:
+permissions:
+  issues: write
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check the page is online
+        run: curl -fsS --retry 3 "https://${GITHUB_REPOSITORY_OWNER}.github.io/" -o page.html && grep -q "Abhay Kumar Giri" page.html
+      - name: Monday email
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$(date -u +%u)" = 1 ] || [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+            gh issue create -R "$GITHUB_REPOSITORY" --assignee "$GITHUB_REPOSITORY_OWNER" \
+              --title "Your page is online ($(date -u +%d-%b-%Y))" \
+              --body "This week: publish one LinkedIn post, search your name, and update your page if anything changed."
+          fi
