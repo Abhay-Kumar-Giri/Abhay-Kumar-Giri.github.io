@@ -234,7 +234,7 @@ nav .links{display:none}nav .start{display:inline-block;padding:8px 18px;font-si
 .cmain{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(0,1fr);gap:18px}.cmain>*{min-width:0}
 #cform{margin:0;background:#fff;border:1px solid var(--line);border-radius:18px;padding:26px 30px 28px;box-shadow:0 10px 30px #3b1d8a12;gap:16px;align-content:start}#cform h3{display:flex;gap:12px;align-items:center;font-size:1.5rem}#cform h3 svg{width:28px;height:28px;color:var(--accent)}#cform>.lede{margin-top:-10px;font-size:.92rem}
 #cform label{display:grid;gap:6px;font-weight:500;font-size:.92rem;grid-template-columns:auto 1fr}#cform label em{color:#b42318;font-style:normal;margin-left:-3px}#cform label>input,#cform label>select,#cform label>textarea{grid-column:1/-1;font:400 .95rem/1.5 var(--body);color:var(--ink);background:#fff;border:1px solid #cfc5f7;border-radius:11px;padding:11px 14px;width:100%}#cform textarea{resize:vertical;min-height:110px}#cform ::placeholder{color:#6f688f;opacity:1}#cform :is(input,select,textarea):focus{outline:3px solid #6244c540;border-color:var(--accent)}
-.wabtn{gap:10px}.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.cbtn{display:flex;flex-wrap:wrap;gap:12px}.cbtn .btn,.cbtn .btn.primary{min-height:50px;min-width:0;gap:10px;box-shadow:none}.wabtn i{color:#15803d;font-size:1.25rem}#cstat{font-size:.9rem;color:var(--muted)}#cstat:empty{display:none}
+.wabtn{gap:10px}.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.cbtn{display:flex;flex-wrap:wrap;gap:12px}.cbtn .btn,.cbtn .btn.primary{min-height:50px;min-width:0;gap:10px;box-shadow:none}.wabtn i{color:#15803d;font-size:1.25rem}#cstat{font-size:.9rem;color:var(--muted)}#cstat:empty{display:none}.cnote{font-size:.82rem;color:var(--muted);margin-top:-4px}#cstat{background:var(--tint);border-radius:11px;padding:12px 16px;color:var(--ink)}#cstat .again{display:inline-flex;min-height:42px;padding:6px 16px;font-size:.88rem;margin:8px 0 0}
 .cside{display:grid;gap:14px}.cside article{display:grid;grid-template-columns:minmax(0,1fr) 112px;gap:8px;align-items:center;background:linear-gradient(110deg,#fbfaff,#f1edff);border:1px solid var(--line);border-radius:18px;padding:18px 14px 18px 20px;box-shadow:0 10px 30px #3b1d8a0d}.cside h3{font-size:1.2rem}.cside p{font-size:.86rem;color:var(--muted);margin:6px 0 12px;line-height:1.5}.cside .btn{min-height:42px;padding:6px 18px;font-size:.88rem;border-color:var(--accent);color:var(--accent)}.cside .btn:hover{background:var(--accent);color:#fff}
 .cside .gr{background:linear-gradient(110deg,#f8fdf9,#e2f6e8);border-color:#cfe9d7}.cside .gr .btn{background:#15803d;border-color:#15803d;color:#fff}.cside .gr .btn:hover{background:#116432}.wabig{display:grid;place-items:center;width:84px;height:84px;border-radius:50%;background:#15803d;color:#fff;font-size:3.1rem;justify-self:center;box-shadow:0 10px 24px #15803d47}
 .cavail{margin-top:18px;background:#e9e3ff;border:1px solid #d6cdfb;border-radius:16px;padding:12px 22px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}.cavail p{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;margin:0}.cavail p>i{width:12px;height:12px;border-radius:50%;background:#15803d}.cavail p>span{border-left:2px solid #b9abf2;padding-left:14px;font-size:.92rem}
@@ -430,7 +430,7 @@ html[data-p=contact] .wa{display:none}
     </ul>
 
     <div class="cmain">
-      <form id="cform" data-key="">
+      <form id="cform" data-key="0e67f293-15c9-451f-8010-f51c15227215">
         <h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3L3 10.500l6.500 3zM21 3l-6 18-5.500-7.500z"/></svg>Send me a message</h3>
         <p class="lede">I will get back to you as soon as I can.</p>
         <div class="pair"><label>Your name<em>*</em><input name="name" autocomplete="name" placeholder="Enter your name" required></label><label>Your email<em>*</em><input name="email" type="email" autocomplete="email" placeholder="Enter your email" required></label></div>
@@ -438,6 +438,7 @@ html[data-p=contact] .wa{display:none}
         <label>Message<em>*</em><textarea name="message" rows="4" placeholder="Write your message here" required></textarea></label>
         <input type="checkbox" name="botcheck" hidden>
         <div class="cbtn"><button class="btn primary">Send message</button><button type="button" class="btn wabtn" id="cwa"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i>Send on WhatsApp</button></div>
+        <p class="cnote">Your message comes to my email. The WhatsApp button also opens a chat with the same message ready to send.</p>
         <p id="cstat" role="status"></p>
       </form>
       <div class="cside">
@@ -501,8 +502,8 @@ html[data-p=contact] .wa{display:none}
 (function(){
 var f=document.getElementById('cform');
 if(f.dataset.key){f.hidden=false;f.onsubmit=function(e){
- e.preventDefault();var s=document.getElementById('cstat'),d=new FormData(f);d.append('access_key',f.dataset.key);d.append('subject','New message from your profile page');s.textContent='Sending...';
- fetch('https://api.web3forms.com/submit',{method:'POST',body:d}).then(function(r){return r.json()}).then(function(j){if(!j.success)throw 0;s.textContent='Message sent. Thank you.';f.reset()}).catch(function(){s.textContent='Could not send. Please email or WhatsApp me instead.'});
+ e.preventDefault();var s=document.getElementById('cstat'),d=new FormData(f);d.append('access_key',f.dataset.key);d.append('subject',d.get('topic')+' from '+d.get('name')+' (your website)');s.textContent='Sending...';
+ fetch('https://api.web3forms.com/submit',{method:'POST',body:d}).then(function(r){return r.json()}).then(function(j){if(!j.success)throw 0;s.textContent='Message sent. Thank you.';f.reset();dispatchEvent(new Event('ak-sent'))}).catch(function(){s.textContent='Could not send. Please email or WhatsApp me instead.'});
 }}
 var c=document.getElementById('bg'),x=c.getContext('2d'),w,h,p=[],t=0,mx=-999,my=-999;
 function size(){w=c.width=c.clientWidth;h=c.height=c.clientHeight;p=[];for(var i=0,n=0;i<n;i++)p.push({x:Math.random()*w,y:Math.random()*h,a:Math.random()*.4-.2,b:Math.random()*.4-.2});draw()}
@@ -791,7 +792,12 @@ D.querySelectorAll('[data-cp]').forEach(function(b){var svg=b.innerHTML,n=b.titl
  try{navigator.clipboard.writeText(t).then(ok,hand)}catch(e){hand()}}});
 var f=$('cform'),s=$('cstat');function text(){return'Hello Abhay,\n\n'+f.elements.message.value.trim()+'\n\n'+f.elements.name.value.trim()+'\n'+f.elements.email.value.trim()}
 if(f&&!f.dataset.key)f.onsubmit=function(e){e.preventDefault();location.href='mailto:'+mail()+'?subject='+encodeURIComponent(f.elements.topic.value+' from '+f.elements.name.value.trim())+'&body='+encodeURIComponent(text());s.textContent='Your email app opens with this message ready. Press send there. If nothing opens, use Send on WhatsApp.'};
-if(f)$('cwa').onclick=function(){if(!f.reportValidity())return;open(wa(f.elements.topic.value+'\n\n'+text()),'_blank','noopener');s.textContent='WhatsApp opens with this message ready. Press send there.'};
+/* email always gets the message; WhatsApp opens with the same text ready */
+var kept='',viaWa=false;function full(){return f.elements.topic.value+'\n\n'+text()}
+if(f){f.addEventListener('submit',function(){kept=full()},true);
+$('cwa').onclick=function(){if(!f.reportValidity())return;kept=full();open(wa(kept),'_blank','noopener');if(f.dataset.key){viaWa=true;f.requestSubmit()}else s.textContent='WhatsApp opens with this message ready. Press send there.'};
+addEventListener('ak-sent',function(){if(viaWa){viaWa=false;s.textContent='Your message has reached my email. Press send in WhatsApp to send it there too.';return}
+ var b=D.createElement('button');b.type='button';b.className='btn wabtn again';b.innerHTML='<i class="fa-brands fa-whatsapp" aria-hidden="true"></i>Send it on WhatsApp too';b.onclick=function(){open(wa(kept),'_blank','noopener');s.textContent='WhatsApp opens with your message ready. Press send there.'};s.textContent='Your message has reached my email. Thank you. ';s.append(b)})}
 var m=$('cmeet');if(m)m.onclick=function(){
  var d=D.createElement('dialog'),t=new Date(Date.now()+864e5),z=function(n){return(n<10?'0':'')+n},day=function(x){return x.getFullYear()+'-'+z(x.getMonth()+1)+'-'+z(x.getDate())},tz='';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone}catch(e){}
  d.className='pop meet';d.setAttribute('aria-labelledby','mh');d.innerHTML='<button type="button" class="x" aria-label="Close">✕</button><form class="in" method="dialog" style="margin:0;display:block"><h3 id="mh">Book a meeting</h3><p>Choose a time that suits you. The meeting is 30 minutes.</p><div class="pair"><label>Date<input type="date" required></label><label>Time<input type="time" required value="11:00"></label></div><p style="font-size:.86rem;color:var(--muted)" id="mz"></p><div class="foot2"><button type="button" class="btn primary" id="mg">Add to Google Calendar</button><button type="button" class="btn wabtn" id="mw"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i>Ask on WhatsApp</button></div><p id="mstat" role="status"></p></form>';
