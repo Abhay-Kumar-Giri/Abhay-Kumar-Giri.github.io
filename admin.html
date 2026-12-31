@@ -1,0 +1,77 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Abhay Page Manager</title><link rel="manifest" href="manifest.webmanifest">
+<style>
+body{margin:0 auto;max-width:720px;padding:20px 16px 60px;font:15px/1.5 Poppins,Arial,sans-serif;background:#140d38;color:#f3f0ff}
+h1{font-family:"Times New Roman",serif;margin:0 0 6px}a{color:#5ee0ff}label{display:block;margin:14px 0 4px;color:#c3bbe4;font-size:.85rem}
+input,textarea{box-sizing:border-box;width:100%;font:inherit;background:#201750;color:inherit;border:1px solid #4b3f88;border-radius:8px;padding:9px}
+textarea{min-height:90px}button{font:600 .95rem inherit;background:#ad3df7;color:#fff;border:0;border-radius:99px;padding:11px 22px;margin:12px 8px 0 0;cursor:pointer}button:disabled{opacity:.5}
+#status{color:#ffd166;position:sticky;top:0;background:#140d38;padding:8px 0}
+</style></head><body>
+<h1>Page Manager</h1><div id="status" role="status">Enter your GitHub details, then press Load my page.</div>
+<p><a href="./" target="_blank">Open my page</a> · <a href="https://search.google.com/search-console" target="_blank">Google Search Console</a> · <a id="runs" target="_blank" hidden>Alert history</a></p>
+<label for="user">GitHub username</label><input id="user">
+<label for="token">GitHub token (kept only on this computer)</label><input id="token" type="password">
+<button id="load">Load my page</button><button id="forget">Forget token</button>
+<div id="editor" hidden><div id="fields"></div>
+<label for="key">Web3Forms access key (turns on the message form)</label><input id="key">
+<label for="photo">New photo (JPG only, optional)</label><input id="photo" type="file" accept="image/jpeg">
+<button id="publish">Save and publish</button></div>
+<script>
+var $=function(i){return document.getElementById(i)},doc,sha;
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
+try{$('user').value=localStorage.u||'';$('token').value=localStorage.t||''}catch(e){}
+function say(t){$('status').textContent=t}
+function api(path,opt){
+ var u=$('user').value.trim();
+ return fetch('https://api.github.com/repos/'+u+'/'+u+'.github.io/contents/'+path,Object.assign({cache:'no-store',headers:{Authorization:'Bearer '+$('token').value.trim(),Accept:'application/vnd.github+json'}},opt)).then(function(r){
+  if(!r.ok)throw new Error(r.status==401?'the token is wrong or expired':r.status==409||r.status==422?'the page changed elsewhere, press Load again':'GitHub error '+r.status);return r.json()});
+}
+function b64(bytes){var s='';for(var i=0;i<bytes.length;i+=8192)s+=String.fromCharCode.apply(null,bytes.subarray(i,i+8192));return btoa(s)}
+function put(path,content,s){return api(path,{method:'PUT',body:JSON.stringify({message:'Update from Page Manager',content:content,sha:s})})}
+function nodes(){return [].slice.call(doc.querySelectorAll('[data-edit],[data-lines]'))}
+$('load').onclick=function(){
+ say('Loading...');
+ api('index.html').then(function(f){
+  sha=f.sha;
+  var html=new TextDecoder().decode(Uint8Array.from(atob(f.content.replace(/\n/g,'')),function(c){return c.charCodeAt(0)}));
+  doc=new DOMParser().parseFromString(html,'text/html');
+  try{localStorage.u=$('user').value.trim();localStorage.t=$('token').value.trim()}catch(e){}
+  $('fields').textContent='';
+  nodes().forEach(function(n,i){
+   var lines=n.hasAttribute('data-lines'),l=document.createElement('label'),el=document.createElement(lines?'textarea':'input');
+   l.textContent=(n.getAttribute('data-edit')||n.getAttribute('data-lines')+' (one per line)');l.htmlFor=el.id='f'+i;
+   el.value=lines?[].map.call(n.children,function(li){return li.textContent.trim()}).join('\n'):n.textContent.trim();
+   $('fields').append(l,el);
+  });
+  $('key').value=doc.getElementById('cform').getAttribute('data-key');
+  $('runs').href='https://github.com/'+$('user').value.trim()+'/'+$('user').value.trim()+'.github.io/actions';$('runs').hidden=false;
+  $('editor').hidden=false;say('Loaded. Change anything, then press Save and publish.');
+ }).catch(function(e){say('Could not load: '+e.message)});
+};
+function apply(){
+ nodes().forEach(function(n,i){
+  var v=$('f'+i).value.trim();
+  if(n.hasAttribute('data-lines')){
+   var old=[].slice.call(n.children),def=old[0]&&old[0].getAttribute('data-t');n.textContent='';
+   v.split('\n').filter(function(s){return s.trim()}).forEach(function(s){
+    var m=old.filter(function(o){return o.textContent.trim()==s.trim()})[0],li=doc.createElement('li'),t=m?m.getAttribute('data-t'):def;
+    if(t)li.setAttribute('data-t',t);li.textContent=s.trim();n.appendChild(li);
+   });
+  }else{
+   n.textContent=v;var d=v.replace(/\D/g,'');
+   if(n.id=='email')n.setAttribute('href','mailto:'+v);
+   if(n.id=='phone'){n.setAttribute('href','tel:+'+d);doc.querySelectorAll('a[href^="https://wa.me/"]').forEach(function(a){a.setAttribute('href','https://wa.me/'+d)})}
+  }
+ });
+ doc.getElementById('cform').setAttribute('data-key',$('key').value.trim());
+}
+$('publish').onclick=function(){
+ var btn=this;btn.disabled=true;say('Publishing...');apply();
+ var out=b64(new TextEncoder().encode('<!doctype html>\n'+doc.documentElement.outerHTML)),file=$('photo').files[0];
+ put('index.html',out,sha).then(function(r){
+  sha=r.content.sha;if(!file)return;
+  return file.arrayBuffer().then(function(a){return api('photo.jpg').then(function(p){return put('photo.jpg',b64(new Uint8Array(a)),p.sha)})});
+ }).then(function(){say('Published. Your page updates in a few minutes.')}).catch(function(e){say('Not fully published: '+e.message)}).then(function(){btn.disabled=false});
+};
+$('forget').onclick=function(){try{delete localStorage.t}catch(e){}$('token').value='';say('Token removed from this computer.')};
+</script></body></html>
